@@ -1,0 +1,937 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>مفاجأة السنة الجديدة ✨ حكايتنا معاً</title>
+  <!-- تحميل خط عربي أنيق (Cairo) وخط Inter الاحتياطي -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Inter:wght@400;600;700&display=swap" rel="stylesheet" />
+  <!-- تحميل Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Cairo', 'Inter', 'sans-serif'],
+          },
+          colors: {
+            navyDeep: '#070b19',
+            navyCard: '#0e1630',
+            goldSoft: '#f5d076',
+            goldBright: '#eab308',
+            roseGlow: '#fb7185',
+            pinkSoft: '#f472b6',
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    /* إعدادات عامة وتأثيرات بصرية رومانسية */
+    html {
+      scroll-behavior: smooth;
+    }
+    body {
+      background: radial-gradient(circle at top, #131f45 0%, #070b19 60%, #04060f 100%);
+      color: #f8fafc;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* طبقة النجوم المتلألئة في الخلفية */
+    .stars-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+
+    .star {
+      position: absolute;
+      border-radius: 9999px;
+      background: #fffbeb;
+      box-shadow: 0 0 8px rgba(245, 208, 118, 0.85);
+      animation: twinkle var(--dur, 4s) ease-in-out infinite var(--delay, 0s);
+    }
+
+    @keyframes twinkle {
+      0%, 100% {
+        opacity: 0.2;
+        transform: scale(0.8);
+      }
+      50% {
+        opacity: 0.95;
+        transform: scale(1.25);
+      }
+    }
+
+    /* القلوب والنجوم المتطايرة */
+    .floating-item {
+      position: fixed;
+      bottom: -40px;
+      pointer-events: none;
+      z-index: 15;
+      animation: floatUp var(--speed, 7s) linear forwards;
+      filter: drop-shadow(0 4px 10px rgba(244, 114, 182, 0.35));
+    }
+
+    @keyframes floatUp {
+      0% {
+        transform: translateY(0) translateX(0) rotate(0deg) scale(0.85);
+        opacity: 0;
+      }
+      12% {
+        opacity: 0.95;
+      }
+      50% {
+        transform: translateY(-50vh) translateX(var(--drift, 24px)) rotate(12deg) scale(1.05);
+      }
+      88% {
+        opacity: 0.85;
+      }
+      100% {
+        transform: translateY(-110vh) translateX(calc(var(--drift, 24px) * -0.6)) rotate(-10deg) scale(0.9);
+        opacity: 0;
+      }
+    }
+
+    /* نبض ناعم للقلوب والشارات الذهبية */
+    @keyframes gentlePulse {
+      0%, 100% {
+        transform: scale(1);
+      }
+      50% {
+        transform: scale(1.06);
+      }
+    }
+
+    .pulse-soft {
+      animation: gentlePulse 2.8s ease-in-out infinite;
+    }
+
+    /* بطاقة الذكريات وتأثير التحويم */
+    .memory-card {
+      background: linear-gradient(160deg, rgba(20, 31, 66, 0.82), rgba(10, 16, 36, 0.92));
+      border: 1px solid rgba(245, 208, 118, 0.22);
+      backdrop-filter: blur(12px);
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.35s ease, box-shadow 0.35s ease;
+    }
+
+    .memory-card:hover {
+      transform: translateY(-6px);
+      border-color: rgba(244, 114, 182, 0.55);
+      box-shadow: 0 20px 40px -15px rgba(244, 114, 182, 0.22), 0 0 25px rgba(245, 208, 118, 0.12);
+    }
+
+    /* نص متدرج ذهبي ووردي */
+    .romantic-gradient-text {
+      background: linear-gradient(120deg, #fde68a 0%, #f5d076 42%, #f472b6 80%, #fda4af 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    /* وضع الهدية / المعاينة: إخفاء أدوات التعديل وتفريغ الواجهة للعرض المباشر */
+    body.gift-mode .owner-only-panel {
+      display: none !important;
+    }
+  </style>
+</head>
+<body class="selection:bg-pinkSoft/30 selection:text-amber-200">
+  <!-- طبقة النجوم المتلألئة -->
+  <div id="starsLayer" class="stars-layer" aria-hidden="true"></div>
+
+  <!-- طبقة الألعاب النارية التفاعلية -->
+  <canvas id="fireworksCanvas" class="fixed inset-0 pointer-events-none z-20" aria-hidden="true"></canvas>
+
+  <!-- شريط علوي تفاعلي (وضع الهدية / المعاينة + احتفال) -->
+  <header class="relative z-30 sticky top-0 backdrop-blur-md bg-navyDeep/75 border-b border-amber-300/15">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5">
+        <span class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-gradient-to-tr from-pink-500/25 to-amber-400/25 border border-amber-300/40 text-amber-300 text-lg shadow">
+          ✨
+        </span>
+        <div>
+          <span class="text-xs sm:text-sm font-bold tracking-wide text-amber-200 block">مفاجأة السنة الجديدة</span>
+          <span class="text-[11px] text-slate-300/80">حكايتنا وذكرياتنا الدائمة</span>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2 sm:gap-3">
+        <!-- زر تبديل وضع الهدية / المعاينة -->
+        <button
+          id="toggleGiftModeBtn"
+          type="button"
+          class="px-3.5 py-2 rounded-full text-xs sm:text-sm font-semibold bg-white/10 hover:bg-white/15 text-amber-100 border border-amber-300/30 transition flex items-center gap-1.5 cursor-pointer"
+          title="التبديل بين وضع الهدية الصافي ووضع التخصيص"
+        >
+          <span id="modeIcon">🎁</span>
+          <span id="modeLabel">وضع الهدية</span>
+        </button>
+
+        <!-- زر إطلاق احتفال الألعاب النارية والقلوب -->
+        <button
+          id="celebrateBtn"
+          type="button"
+          class="px-4 py-2 rounded-full text-xs sm:text-sm font-bold bg-gradient-to-r from-pink-500 via-rose-500 to-amber-500 text-white shadow-lg shadow-pink-500/25 hover:brightness-110 active:scale-95 transition flex items-center gap-1.5 cursor-pointer"
+        >
+          <span>🎆</span>
+          <span>أطلق الاحتفال</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- المحتوى الرئيسي -->
+  <main class="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 pt-8 pb-20 space-y-14">
+
+    <!-- قسم الترحيب والرسالة الرومانسية -->
+    <section class="relative rounded-3xl overflow-hidden border border-amber-300/25 bg-gradient-to-br from-navyCard/95 via-[#152047]/90 to-[#241336]/85 p-6 sm:p-10 md:p-12 shadow-2xl">
+      <!-- لمسات إضاءة خلفية -->
+      <div class="absolute -top-24 -left-24 w-72 h-72 rounded-full bg-pink-500/15 blur-3xl pointer-events-none"></div>
+      <div class="absolute -bottom-24 -right-24 w-72 h-72 rounded-full bg-amber-400/15 blur-3xl pointer-events-none"></div>
+
+      <div class="relative grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+        <!-- العمود النصي للرسالة -->
+        <div class="lg:col-span-7 space-y-5 text-center lg:text-right">
+          <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-amber-400/10 border border-amber-300/30 text-amber-200 text-xs sm:text-sm font-semibold pulse-soft">
+            <span>🥂</span>
+            <span id="yearBadgeText">سنة جديدة سعيدة علينا معاً ❤️</span>
+          </div>
+
+          <h1 id="heroTitle" class="text-3xl sm:text-4xl md:text-5xl font-extrabold leading-tight romantic-gradient-text">
+            كل عام وإحنا مع بعض، وأجمل أيامي دايماً بقربك
+          </h1>
+
+          <div class="rounded-2xl bg-navyDeep/65 border border-pink-400/20 p-5 sm:p-6 shadow-inner">
+            <p id="romanticMessageDisplay" class="text-base sm:text-lg leading-relaxed text-slate-100/95 whitespace-pre-line">
+              في بداية سنة جديدة، حبيت أعمل لك مساحة صغيرة تجمع أحلى لحظاتنا من أول الحكاية لحد آخر صورة ضحكنا فيها سوا. وجودك بيخلي كل يوم له معنى، وكل سنة وإنتِ فرحتي وراحة قلبي وأجمل بداية لكل حاجة حلوة.
+            </p>
+            <p id="messageSignature" class="mt-4 text-sm sm:text-base font-bold text-amber-300">
+              إلى الأبد معاكِ ❤️
+            </p>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-center lg:justify-start gap-3 pt-1">
+            <a
+              href="#gallerySection"
+              class="px-5 py-2.5 rounded-full bg-amber-400 text-navyDeep font-bold text-sm hover:bg-amber-300 transition shadow-md shadow-amber-400/20"
+            >
+              استعرض ذكرياتنا 📸
+            </a>
+            <button
+              id="sendHeartBurstBtn"
+              type="button"
+              class="px-5 py-2.5 rounded-full bg-pink-500/15 hover:bg-pink-500/25 text-pink-200 border border-pink-400/35 font-semibold text-sm transition cursor-pointer"
+            >
+              أرسل قلوباً متطايرة 💖
+            </button>
+          </div>
+        </div>
+
+        <!-- بطاقة عرض الصورة الرئيسية الدائمة (photo1.jpg) -->
+        <div class="lg:col-span-5">
+          <div
+            id="featuredBannerCard"
+            class="group relative rounded-2xl overflow-hidden border-2 border-amber-300/35 bg-navyDeep shadow-xl cursor-pointer"
+            role="button"
+            tabindex="0"
+            aria-label="عرض صورة مفاجأة السنة الجديدة بحجم كامل"
+          >
+            <div class="aspect-[16/10] w-full overflow-hidden bg-navyCard relative">
+              <img
+                src="photo1.jpg"
+                alt="تصميم مفاجأة السنة الجديدة وذكرياتنا معاً"
+                class="w-full h-full object-cover group-hover:scale-105 transition duration-500"
+                onerror="handleImageFallback(this, 'photo1.jpg', 'تصميم السنة الجديدة ✨')"
+              />
+              <div class="absolute inset-0 bg-gradient-to-t from-navyDeep/85 via-transparent to-transparent"></div>
+              <div class="absolute bottom-3 right-3 left-3 flex items-center justify-between gap-2 text-xs sm:text-sm">
+                <span class="font-bold text-amber-200 bg-navyDeep/80 px-3 py-1 rounded-full border border-amber-300/25">
+                  ✨ بانر بداية السنة الجديدة
+                </span>
+                <span class="text-pink-200 bg-navyDeep/80 px-2.5 py-1 rounded-full border border-pink-400/25">
+                  اضغط للتكبير 🔍
+                </span>
+              </div>
+            </div>
+          </div>
+          <p class="mt-2.5 text-[11px] sm:text-xs text-center text-slate-300/75">
+            تعتمد الصور على الملفات المرفوعة في جذر المستودع بجانب <code class="text-amber-300">index.html</code> لضمان ثباتها الدائم.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- لوحة تخصيص الرسالة والاسم (تظهر في وضع التخصيص وتختفي تلقائياً في وضع الهدية) -->
+    <section id="customizeSection" class="owner-only-panel rounded-3xl border border-amber-300/20 bg-navyCard/75 backdrop-blur-md p-6 sm:p-8 shadow-xl">
+      <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+        <div>
+          <h2 class="text-xl sm:text-2xl font-bold text-amber-200 flex items-center gap-2">
+            <span>✍️</span>
+            <span>تخصيص رسالة السنة الجديدة</span>
+          </h2>
+          <p class="text-xs sm:text-sm text-slate-300/85 mt-1">
+            عدّل العنوان والرسالة والتوقيع مباشرة لمعاينة الشكل النهائي قبل مشاركة الرابط.
+          </p>
+        </div>
+        <button
+          id="resetMessageBtn"
+          type="button"
+          class="px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-white/10 hover:bg-white/15 text-slate-200 border border-white/15 transition cursor-pointer"
+        >
+          استعادة الرسالة الافتراضية
+        </button>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div>
+          <label for="inputHeroTitle" class="block text-xs sm:text-sm font-semibold text-amber-100 mb-1.5">
+            العنوان الرئيسي
+          </label>
+          <input
+            id="inputHeroTitle"
+            type="text"
+            class="w-full rounded-xl bg-navyDeep/80 border border-amber-300/25 focus:border-pink-400 focus:outline-none px-4 py-2.5 text-sm text-white"
+            placeholder="اكتب العنوان الرئيسي..."
+          />
+        </div>
+
+        <div>
+          <label for="inputSignature" class="block text-xs sm:text-sm font-semibold text-amber-100 mb-1.5">
+            التوقيع في نهاية الرسالة
+          </label>
+          <input
+            id="inputSignature"
+            type="text"
+            class="w-full rounded-xl bg-navyDeep/80 border border-amber-300/25 focus:border-pink-400 focus:outline-none px-4 py-2.5 text-sm text-white"
+            placeholder="مثال: إلى الأبد معاكِ ❤️"
+          />
+        </div>
+
+        <div class="md:col-span-2">
+          <label for="inputMessageBody" class="block text-xs sm:text-sm font-semibold text-amber-100 mb-1.5">
+            نص الرسالة الرومانسية
+          </label>
+          <textarea
+            id="inputMessageBody"
+            rows="4"
+            class="w-full rounded-xl bg-navyDeep/80 border border-amber-300/25 focus:border-pink-400 focus:outline-none px-4 py-2.5 text-sm text-white leading-relaxed"
+            placeholder="اكتب رسالتك للسنة الجديدة..."
+          ></textarea>
+        </div>
+      </div>
+
+      <!-- مربع إشعار داخلي بديل عن alert -->
+      <div id="inlineNotice" class="hidden mt-4 rounded-xl px-4 py-3 text-xs sm:text-sm font-semibold border"></div>
+    </section>
+
+    <!-- معرض الصور الدائم (يعتمد على photo1.jpg إلى photo4.jpg مباشرة) -->
+    <section id="gallerySection" class="space-y-6">
+      <div class="text-center max-w-2xl mx-auto space-y-2">
+        <span class="inline-block px-3.5 py-1 rounded-full text-xs font-bold bg-pink-500/15 text-pink-200 border border-pink-400/30">
+          ألبوم الذكريات الثابت
+        </span>
+        <h2 class="text-2xl sm:text-3xl md:text-4xl font-extrabold romantic-gradient-text">
+          لحظاتنا التي لا تُنسى
+        </h2>
+        <p class="text-xs sm:text-sm md:text-base text-slate-300/85">
+          اضغط على أي صورة لفتحها في نافذة عرض مكبرة والتنقل بين ذكرياتنا بسلاسة.
+        </p>
+      </div>
+
+      <!-- شبكة البطاقات -->
+      <div id="photoGalleryGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 sm:gap-6">
+        <!-- يتم توليد البطاقات ديناميكياً من مصفوفة PHOTOS_CONFIG الدائمة -->
+      </div>
+    </section>
+
+    <!-- تذييل الصفحة -->
+    <footer class="pt-6 border-t border-amber-300/15 text-center space-y-2 text-xs sm:text-sm text-slate-300/80">
+      <p>صُنعت بكل حب لبداية سنة جديدة مليئة بالفرح والذكريات الحلوة ✨❤️</p>
+      <p class="text-[11px] text-slate-400">
+        ملفات الصور المطلوبة في نفس مجلد <span class="text-amber-300">index.html</span>:
+        <span class="text-pink-200">photo1.jpg</span>،
+        <span class="text-pink-200">photo2.jpg</span>،
+        <span class="text-pink-200">photo3.jpg</span>،
+        <span class="text-pink-200">photo4.jpg</span>.
+      </p>
+    </footer>
+  </main>
+
+  <!-- نافذة Lightbox / Modal لعرض الصور المكبرة -->
+  <div
+    id="lightboxModal"
+    class="fixed inset-0 z-50 hidden items-center justify-center bg-black/85 backdrop-blur-md p-3 sm:p-6 transition-opacity duration-300"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="lightboxTitle"
+  >
+    <div class="relative w-full max-w-4xl rounded-3xl overflow-hidden bg-navyCard border border-amber-300/35 shadow-2xl flex flex-col max-h-[92vh]">
+      <!-- رأس النافذة -->
+      <div class="flex items-center justify-between px-4 sm:px-6 py-3.5 border-b border-white/10 bg-navyDeep/80">
+        <div class="flex items-center gap-2">
+          <span id="lightboxBadge" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-pink-500/20 text-pink-200 border border-pink-400/30"></span>
+          <h3 id="lightboxTitle" class="text-sm sm:text-base font-bold text-amber-200"></h3>
+        </div>
+        <button
+          id="closeLightboxBtn"
+          type="button"
+          class="w-9 h-9 rounded-full bg-white/10 hover:bg-pink-500/30 text-white flex items-center justify-center text-lg transition cursor-pointer"
+          aria-label="إغلاق نافذة الصورة"
+        >
+          ✕
+        </button>
+      </div>
+
+      <!-- منطقة الصورة -->
+      <div class="relative flex-1 bg-black/60 flex items-center justify-center overflow-hidden p-2 sm:p-4 min-h-[260px]">
+        <img
+          id="lightboxImg"
+          src=""
+          alt=""
+          class="max-h-[62vh] w-auto max-w-full rounded-2xl object-contain shadow-2xl transition duration-300"
+        />
+
+        <!-- زر السابق -->
+        <button
+          id="prevPhotoBtn"
+          type="button"
+          class="absolute right-2 sm:right-4 top-1/2 -translate-y-1/2 w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-navyDeep/80 hover:bg-pink-500/80 text-white border border-amber-300/30 flex items-center justify-center text-lg shadow-lg transition cursor-pointer"
+          aria-label="الصورة السابقة"
+        >
+          ❯
+        </button>
+
+        <!-- زر التالي -->
+        <button
+          id="nextPhotoBtn"
+          type="button"
+          class="absolute left-2 sm:left-4 top-1/2 -translate-y-1/2 w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-navyDeep/80 hover:bg-pink-500/80 text-white border border-amber-300/30 flex items-center justify-center text-lg shadow-lg transition cursor-pointer"
+          aria-label="الصورة التالية"
+        >
+          ❮
+        </button>
+      </div>
+
+      <!-- وصف الذكرى في الأسفل -->
+      <div class="px-5 sm:px-7 py-4 bg-navyDeep/90 border-t border-white/10 space-y-1">
+        <p id="lightboxCaption" class="text-sm sm:text-base text-slate-100 leading-relaxed"></p>
+        <p id="lightboxCounter" class="text-xs text-amber-300/85 font-semibold"></p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * مصفوفة الصور الدائمة:
+     * تعتمد مباشرة على مسارات نسبية لملفات الصور المرفوعة في نفس مجلد index.html على GitHub
+     * لضمان بقائها دائمة وعدم فقدانها عبر الأجهزة أو الجلسات.
+     */
+    const PHOTOS_CONFIG = [
+      {
+        id: 'photo-1',
+        src: 'photo1.jpg',
+        tag: 'بداية المفاجأة ✨',
+        title: 'تصميم مفاجأة السنة الجديدة',
+        caption: 'لوحة احتفالية تجمع روح البدايات الجديدة والذكريات الحلوة اللي مكملينها سوا بكل حب.',
+        placeholderLabel: 'photo1.jpg — تصميم السنة الجديدة'
+      },
+      {
+        id: 'photo-2',
+        src: 'photo2.jpg',
+        tag: 'ثاني صورة لينا 🌟',
+        title: 'ليلة مميزة على العشب الأخضر',
+        caption: 'من أوائل وأجمل صورنا سوا في ليلة كان ليها طابع خاص وضحكة ما تتنسيش.',
+        placeholderLabel: 'photo2.jpg — ثاني صورة لينا'
+      },
+      {
+        id: 'photo-3',
+        src: 'photo3.jpg',
+        tag: 'ذكرى قديمة 🕰️',
+        title: 'سيلفي قديم جنب الحائط',
+        caption: 'لقطة قديمة بتفكرنا ببداياتنا البسيطة والعفوية واللي لسه محتفظة بدفئها في القلب.',
+        placeholderLabel: 'photo3.jpg — ذكرى قديمة'
+      },
+      {
+        id: 'photo-4',
+        src: 'photo4.jpg',
+        tag: 'آخر صورة لينا ❤️',
+        title: 'أحدث صورة تجمعنا معاً',
+        caption: 'آخر صورة لينا معاً اللي بتلخص إن الحكاية بتكبر وبتحلى أكتر كل ما الوقت بيمر.',
+        placeholderLabel: 'photo4.jpg — آخر صورة لينا'
+      }
+    ];
+
+    // الرسالة الرومانسية الافتراضية
+    const DEFAULT_MESSAGE = {
+      title: 'كل عام وإحنا مع بعض، وأجمل أيامي دايماً بقربك',
+      body: 'في بداية سنة جديدة، حبيت أعمل لك مساحة صغيرة تجمع أحلى لحظاتنا من أول الحكاية لحد آخر صورة ضحكنا فيها سوا. وجودك بيخلي كل يوم له معنى، وكل سنة وإنتِ فرحتي وراحة قلبي وأجمل بداية لكل حاجة حلوة.',
+      signature: 'إلى الأبد معاكِ ❤️'
+    };
+
+    // حالة التطبيق
+    const state = {
+      currentLightboxIndex: 0,
+      isGiftMode: false,
+      message: { ...DEFAULT_MESSAGE }
+    };
+
+    /**
+     * توليد صورة بديلة أنيقة في حال لم يتم رفع ملف الصورة بعد على المستودع،
+     * مع الإبقاء على مسار src الأصلي كما هو ليعمل تلقائياً فور رفع الملف.
+     */
+    function handleImageFallback(imgElement, filename, labelText) {
+      try {
+        if (!imgElement || imgElement.dataset.fallbackApplied === 'true') return;
+        imgElement.dataset.fallbackApplied = 'true';
+        const encodedText = encodeURIComponent(`${labelText || filename}`);
+        imgElement.src = `https://placehold.co/800x600/131f45/f5d076?text=${encodedText}`;
+      } catch (err) {
+        console.error('خطأ في تحميل الصورة البديلة:', err);
+      }
+    }
+
+    /**
+     * إنشاء النجوم المتلألئة في الخلفية
+     */
+    function createTwinklingStars() {
+      try {
+        const layer = document.getElementById('starsLayer');
+        if (!layer) return;
+        const count = window.innerWidth < 640 ? 45 : 85;
+        layer.innerHTML = '';
+
+        for (let i = 0; i < count; i++) {
+          const star = document.createElement('span');
+          star.className = 'star';
+          const size = (Math.random() * 2.5 + 1.2).toFixed(1);
+          star.style.width = `${size}px`;
+          star.style.height = `${size}px`;
+          star.style.top = `${(Math.random() * 100).toFixed(2)}%`;
+          star.style.left = `${(Math.random() * 100).toFixed(2)}%`;
+          star.style.setProperty('--dur', `${(Math.random() * 3.5 + 2.5).toFixed(1)}s`);
+          star.style.setProperty('--delay', `${(Math.random() * 4).toFixed(1)}s`);
+          layer.appendChild(star);
+        }
+      } catch (err) {
+        console.error('تعذر إنشاء النجوم:', err);
+      }
+    }
+
+    /**
+     * إطلاق قلوب ورموز احتفالية متطايرة لأعلى الشاشة
+     */
+    function launchFloatingHearts(amount = 14) {
+      try {
+        const symbols = ['❤️', '💖', '✨', '🥂', '💕', '🌟'];
+        for (let i = 0; i < amount; i++) {
+          setTimeout(() => {
+            const el = document.createElement('div');
+            el.className = 'floating-item text-xl sm:text-2xl select-none';
+            el.textContent = symbols[Math.floor(Math.random() * symbols.length)];
+            el.style.left = `${(Math.random() * 92 + 4).toFixed(1)}vw`;
+            el.style.setProperty('--speed', `${(Math.random() * 3.2 + 4.8).toFixed(1)}s`);
+            el.style.setProperty('--drift', `${(Math.random() * 70 - 35).toFixed(0)}px`);
+            document.body.appendChild(el);
+
+            setTimeout(() => {
+              el.remove();
+            }, 8500);
+          }, i * 110);
+        }
+      } catch (err) {
+        console.error('تعذر إطلاق القلوب المتطايرة:', err);
+      }
+    }
+
+    /**
+     * محرك ألعاب نارية خفيف وجميل على Canvas
+     */
+    const fireworksEngine = (() => {
+      const canvas = document.getElementById('fireworksCanvas');
+      const ctx = canvas ? canvas.getContext('2d') : null;
+      let particles = [];
+      let animationFrameId = null;
+
+      function resizeCanvas() {
+        if (!canvas) return;
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+      }
+
+      function spawnBurst(x, y) {
+        if (!ctx) return;
+        const colors = ['#f5d076', '#f472b6', '#fb7185', '#fde047', '#f9a8d4', '#ffffff'];
+        const burstCount = 34;
+
+        for (let i = 0; i < burstCount; i++) {
+          const angle = (Math.PI * 2 * i) / burstCount + (Math.random() * 0.25 - 0.125);
+          const speed = Math.random() * 4.5 + 1.8;
+          particles.push({
+            x,
+            y,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed,
+            alpha: 1,
+            decay: Math.random() * 0.018 + 0.014,
+            radius: Math.random() * 2.6 + 1.4,
+            color: colors[Math.floor(Math.random() * colors.length)],
+            gravity: 0.055
+          });
+        }
+
+        if (!animationFrameId) {
+          loop();
+        }
+      }
+
+      function triggerCelebrationShow() {
+        resizeCanvas();
+        const w = window.innerWidth;
+        const h = window.innerHeight;
+        const spots = [
+          [w * 0.25, h * 0.28],
+          [w * 0.75, h * 0.25],
+          [w * 0.5, h * 0.22],
+          [w * 0.35, h * 0.42],
+          [w * 0.65, h * 0.4]
+        ];
+
+        spots.forEach(([px, py], index) => {
+          setTimeout(() => {
+            spawnBurst(px, py);
+          }, index * 240);
+        });
+
+        launchFloatingHearts(16);
+      }
+
+      function loop() {
+        if (!ctx || !canvas) return;
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+        particles = particles.filter((p) => p.alpha > 0.02);
+        for (const p of particles) {
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vy += p.gravity;
+          p.vx *= 0.985;
+          p.alpha -= p.decay;
+
+          ctx.save();
+          ctx.globalAlpha = Math.max(0, p.alpha);
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+          ctx.fillStyle = p.color;
+          ctx.shadowBlur = 10;
+          ctx.shadowColor = p.color;
+          ctx.fill();
+          ctx.restore();
+        }
+
+        if (particles.length > 0) {
+          animationFrameId = requestAnimationFrame(loop);
+        } else {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          animationFrameId = null;
+        }
+      }
+
+      window.addEventListener('resize', resizeCanvas);
+      resizeCanvas();
+
+      return { triggerCelebrationShow, spawnBurst };
+    })();
+
+    /**
+     * بناء بطاقات معرض الصور الدائم من مصفوفة PHOTOS_CONFIG
+     */
+    function renderGallery() {
+      try {
+        const grid = document.getElementById('photoGalleryGrid');
+        if (!grid) return;
+        grid.innerHTML = '';
+
+        PHOTOS_CONFIG.forEach((photo, index) => {
+          const card = document.createElement('article');
+          card.className = 'memory-card rounded-2xl overflow-hidden flex flex-col justify-between cursor-pointer group';
+          card.tabIndex = 0;
+          card.setAttribute('role', 'button');
+          card.setAttribute('aria-label', `عرض ${photo.title}`);
+
+          const imgWrapper = document.createElement('div');
+          imgWrapper.className = 'relative aspect-[4/5] w-full overflow-hidden bg-navyDeep';
+
+          const img = document.createElement('img');
+          img.src = photo.src;
+          img.alt = photo.title;
+          img.loading = 'lazy';
+          img.className = 'w-full h-full object-cover group-hover:scale-105 transition duration-500';
+          img.addEventListener('error', () => {
+            handleImageFallback(img, photo.src, photo.placeholderLabel);
+          });
+
+          const badge = document.createElement('span');
+          badge.className = 'absolute top-3 right-3 px-2.5 py-1 rounded-full text-[11px] font-bold bg-navyDeep/80 text-amber-200 border border-amber-300/30 backdrop-blur-sm';
+          badge.textContent = photo.tag;
+
+          const zoomHint = document.createElement('span');
+          zoomHint.className = 'absolute bottom-3 left-3 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-pink-500/85 text-white opacity-95 sm:opacity-0 sm:group-hover:opacity-100 transition';
+          zoomHint.textContent = 'تكبير 🔍';
+
+          imgWrapper.appendChild(img);
+          imgWrapper.appendChild(badge);
+          imgWrapper.appendChild(zoomHint);
+
+          const body = document.createElement('div');
+          body.className = 'p-4 space-y-1.5 flex-1 flex flex-col justify-between';
+
+          const titleEl = document.createElement('h3');
+          titleEl.className = 'text-base font-bold text-amber-100 group-hover:text-pink-300 transition';
+          titleEl.textContent = photo.title;
+
+          const captionEl = document.createElement('p');
+          captionEl.className = 'text-xs sm:text-sm text-slate-300/85 leading-relaxed';
+          captionEl.textContent = photo.caption;
+
+          const fileNote = document.createElement('p');
+          fileNote.className = 'text-[11px] text-amber-300/70 pt-2 border-t border-white/10 font-mono text-left';
+          fileNote.dir = 'ltr';
+          fileNote.textContent = photo.src;
+
+          body.appendChild(titleEl);
+          body.appendChild(captionEl);
+          body.appendChild(fileNote);
+
+          card.appendChild(imgWrapper);
+          card.appendChild(body);
+
+          const openModalHandler = () => openLightbox(index);
+          card.addEventListener('click', openModalHandler);
+          card.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              openModalHandler();
+            }
+          });
+
+          grid.appendChild(card);
+        });
+      } catch (err) {
+        console.error('خطأ أثناء عرض معرض الصور:', err);
+      }
+    }
+
+    /**
+     * فتح نافذة Lightbox للصورة المحددة
+     */
+    function openLightbox(index) {
+      try {
+        const modal = document.getElementById('lightboxModal');
+        if (!modal) return;
+        state.currentLightboxIndex = (index + PHOTOS_CONFIG.length) % PHOTOS_CONFIG.length;
+        updateLightboxContent();
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+        document.body.style.overflow = 'hidden';
+      } catch (err) {
+        console.error('تعذر فتح نافذة العرض:', err);
+      }
+    }
+
+    /**
+     * تحديث بيانات الصورة والوصف داخل Lightbox
+     */
+    function updateLightboxContent() {
+      const item = PHOTOS_CONFIG[state.currentLightboxIndex];
+      if (!item) return;
+
+      const img = document.getElementById('lightboxImg');
+      const title = document.getElementById('lightboxTitle');
+      const badge = document.getElementById('lightboxBadge');
+      const caption = document.getElementById('lightboxCaption');
+      const counter = document.getElementById('lightboxCounter');
+
+      if (img) {
+        img.dataset.fallbackApplied = 'false';
+        img.src = item.src;
+        img.alt = item.title;
+        img.onerror = () => handleImageFallback(img, item.src, item.placeholderLabel);
+      }
+      if (title) title.textContent = item.title;
+      if (badge) badge.textContent = item.tag;
+      if (caption) caption.textContent = item.caption;
+      if (counter) {
+        counter.textContent = `صورة ${state.currentLightboxIndex + 1} من ${PHOTOS_CONFIG.length} • ${item.src}`;
+      }
+    }
+
+    /**
+     * إغلاق نافذة Lightbox
+     */
+    function closeLightbox() {
+      const modal = document.getElementById('lightboxModal');
+      if (!modal) return;
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      document.body.style.overflow = '';
+    }
+
+    /**
+     * تحديث نصوص الرسالة الرومانسية في الصفحة
+     */
+    function applyMessageState() {
+      const titleEl = document.getElementById('heroTitle');
+      const bodyEl = document.getElementById('romanticMessageDisplay');
+      const sigEl = document.getElementById('messageSignature');
+
+      if (titleEl) titleEl.textContent = state.message.title || DEFAULT_MESSAGE.title;
+      if (bodyEl) bodyEl.textContent = state.message.body || DEFAULT_MESSAGE.body;
+      if (sigEl) sigEl.textContent = state.message.signature || DEFAULT_MESSAGE.signature;
+    }
+
+    /**
+     * مزامنة حقول الإدخال مع حالة الرسالة
+     */
+    function syncInputsFromState() {
+      const inputTitle = document.getElementById('inputHeroTitle');
+      const inputBody = document.getElementById('inputMessageBody');
+      const inputSig = document.getElementById('inputSignature');
+
+      if (inputTitle) inputTitle.value = state.message.title;
+      if (inputBody) inputBody.value = state.message.body;
+      if (inputSig) inputSig.value = state.message.signature;
+    }
+
+    /**
+     * عرض رسالة تنبيه داخلية أنيقة بدلاً من alert
+     */
+    function showInlineNotice(msg, isSuccess = true) {
+      const box = document.getElementById('inlineNotice');
+      if (!box) return;
+      box.textContent = msg;
+      box.className = `mt-4 rounded-xl px-4 py-3 text-xs sm:text-sm font-semibold border block ${
+        isSuccess
+          ? 'bg-emerald-500/15 text-emerald-200 border-emerald-400/35'
+          : 'bg-pink-500/15 text-pink-200 border-pink-400/35'
+      }`;
+      setTimeout(() => {
+        box.classList.add('hidden');
+        box.classList.remove('block');
+      }, 3200);
+    }
+
+    /**
+     * تبديل وضع الهدية (عرض نقي للمستلم) ووضع التخصيص
+     */
+    function toggleGiftMode() {
+      state.isGiftMode = !state.isGiftMode;
+      document.body.classList.toggle('gift-mode', state.isGiftMode);
+
+      const modeIcon = document.getElementById('modeIcon');
+      const modeLabel = document.getElementById('modeLabel');
+
+      if (state.isGiftMode) {
+        if (modeIcon) modeIcon.textContent = '✍️';
+        if (modeLabel) modeLabel.textContent = 'وضع التخصيص';
+        launchFloatingHearts(8);
+      } else {
+        if (modeIcon) modeIcon.textContent = '🎁';
+        if (modeLabel) modeLabel.textContent = 'وضع الهدية';
+      }
+    }
+
+    /**
+     * تهيئة جميع الأحداث التفاعلية عند تحميل الصفحة
+     */
+    document.addEventListener('DOMContentLoaded', () => {
+      createTwinklingStars();
+      renderGallery();
+      syncInputsFromState();
+      applyMessageState();
+
+      // أزرار الاحتفال والقلوب
+      document.getElementById('celebrateBtn')?.addEventListener('click', () => {
+        fireworksEngine.triggerCelebrationShow();
+      });
+
+      document.getElementById('sendHeartBurstBtn')?.addEventListener('click', () => {
+        launchFloatingHearts(18);
+      });
+
+      // زر وضع الهدية / التخصيص
+      document.getElementById('toggleGiftModeBtn')?.addEventListener('click', toggleGiftMode);
+
+      // فتح الصورة الرئيسية في Lightbox عند النقر عليها
+      const featuredCard = document.getElementById('featuredBannerCard');
+      featuredCard?.addEventListener('click', () => openLightbox(0));
+      featuredCard?.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          openLightbox(0);
+        }
+      });
+
+      // أحداث تعديل الرسالة مباشرة
+      document.getElementById('inputHeroTitle')?.addEventListener('input', (e) => {
+        state.message.title = e.target.value;
+        applyMessageState();
+      });
+
+      document.getElementById('inputMessageBody')?.addEventListener('input', (e) => {
+        state.message.body = e.target.value;
+        applyMessageState();
+      });
+
+      document.getElementById('inputSignature')?.addEventListener('input', (e) => {
+        state.message.signature = e.target.value;
+        applyMessageState();
+      });
+
+      document.getElementById('resetMessageBtn')?.addEventListener('click', () => {
+        state.message = { ...DEFAULT_MESSAGE };
+        syncInputsFromState();
+        applyMessageState();
+        showInlineNotice('تمت استعادة الرسالة الرومانسية الافتراضية بنجاح ✨', true);
+      });
+
+      // أحداث Lightbox
+      document.getElementById('closeLightboxBtn')?.addEventListener('click', closeLightbox);
+      document.getElementById('prevPhotoBtn')?.addEventListener('click', (e) => {
+        e.stopPropagation();
+        openLightbox(state.currentLightboxIndex - 1);
+      });
+      document.getElementById('nextPhotoBtn')?.addEventListener('click', (e) => {
+        e.stopPropagation();
+        openLightbox(state.currentLightboxIndex + 1);
+      });
+
+      document.getElementById('lightboxModal')?.addEventListener('click', (e) => {
+        if (e.target.id === 'lightboxModal') {
+          closeLightbox();
+        }
+      });
+
+      document.addEventListener('keydown', (e) => {
+        const modal = document.getElementById('lightboxModal');
+        const isOpen = modal && !modal.classList.contains('hidden');
+        if (!isOpen) return;
+
+        if (e.key === 'Escape') closeLightbox();
+        if (e.key === 'ArrowLeft') openLightbox(state.currentLightboxIndex + 1);
+        if (e.key === 'ArrowRight') openLightbox(state.currentLightboxIndex - 1);
+      });
+
+      // لمسة احتفالية لطيفة عند فتح الصفحة لأول مرة
+      setTimeout(() => {
+        launchFloatingHearts(8);
+      }, 600);
+    });
+  </script>
+</body>
+</html>
